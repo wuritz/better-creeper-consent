@@ -6,7 +6,7 @@
 package wuritz.bcc
 
 import net.fabricmc.api.ModInitializer
-import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation
 import wuritz.bcc.network.IncomingConnectionF
 import wuritz.bcc.utils.Constants
 
@@ -37,6 +37,6 @@ object BCCFabric : ModInitializer {
 		Constants.LOG.info("Server-side initialized!")
 	}
 
-	fun id(path: String): Identifier
-		= Identifier.fromNamespaceAndPath(Constants.MOD_ID, path)
+	fun id(path: String): ResourceLocation
+		= ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, path)
 }

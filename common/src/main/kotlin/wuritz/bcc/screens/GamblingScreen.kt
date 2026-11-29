@@ -1,16 +1,11 @@
-/*
- * Copyright (c) 2026. wuritz
- * SPDX-License-Identifier: Apache-2.0
- */
-
 package wuritz.bcc.screens
 
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.ImageWidget
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation
 import net.minecraft.sounds.SoundEvents
 import wuritz.bcc.network.payloads.incoming.LuckyPayload
 import wuritz.bcc.network.payloads.incoming.ResponsePayload
@@ -24,7 +19,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
-class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creeperWidth: Int) : Screen(Component.literal("Consent Roll")) {
+class GamblingScreen(val creeperId: Int, val creeperImage: ResourceLocation, val creeperWidth: Int) : Screen(Component.literal("Consent Roll")) {
 
     var state = State.ALLOW
 
@@ -52,9 +47,9 @@ class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creep
     var rollingText = ""
     var rtState = 0
     var rollingSliderPercentage = 1f
-    val initR = 0 // Random.nextInt(0, 255)
-    val initG = 255 // Random.nextInt(0, 255)
-    val initB = 0 // Random.nextInt(0, 255)
+    val initR = 0
+    val initG = 255
+    val initB = 0
 
     override fun init() {
         secTimer.reset()
@@ -64,8 +59,8 @@ class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creep
         rollTextTimer.reset()
 
         val imageSize = calcImageSize()
-        addRenderableWidget(ImageWidget.texture(imageSize, imageSize, creeperImage, imageSize, imageSize)
-        ).setPosition(getPictureX(), getPictureY())
+        addRenderableWidget(ImageWidget.texture(imageSize, imageSize, creeperImage, imageSize, imageSize))
+            .setPosition(getPictureX(), getPictureY())
 
         if (Random.nextInt() % 2 == 0) trigger = true
         rollingSliderPercentage = 1f
@@ -76,12 +71,17 @@ class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creep
      * Render functions
      */
 
-    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
-        // Background
+    override fun renderBackground(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+        // Deliberately NOT calling super: that would draw the vanilla blur/dirt background.
         graphics.fill(0, 0, width, height, 0xAA050A05.toInt())
 
         // Middle separator
         graphics.fill(width / 2 - 1, height / 4, width / 2 + 1, (height * 0.75).toInt(), Color(100, 100, 100, 255).rgb)
+    }
+
+    override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+        // Draws the background (via renderBackground) and the widgets first
+        super.render(graphics, mouseX, mouseY, partialTick)
 
         // Roll mechanics
         if (!isOver) isRollOver()
@@ -100,11 +100,9 @@ class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creep
 
         // Slider action
         drawSlider(graphics, calculatedMaxWidth)
-
-        super.extractRenderState(graphics, mouseX, mouseY, a)
     }
 
-    private fun drawRollingText(graphics: GuiGraphicsExtractor) {
+    private fun drawRollingText(graphics: GuiGraphics) {
         rollingText = if (isOver) "Result:"
         else updateRollingText()
 
@@ -119,7 +117,7 @@ class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creep
     /**
      * Like a sine-wave
      */
-    private fun calculateRollingTextColor() : Int {
+    private fun calculateRollingTextColor(): Int {
         val min = 100
         val max = 200
 
@@ -134,7 +132,7 @@ class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creep
         return Color(g, g, g).rgb
     }
 
-    private fun drawSlider(graphics: GuiGraphicsExtractor, maxWidth: Int) {
+    private fun drawSlider(graphics: GuiGraphics, maxWidth: Int) {
         if (!isOver) {
             val passed = (endTimer.getElapsedTime(TimeUnit.MILLISECONDS) / 50).toInt()
 
@@ -156,7 +154,7 @@ class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creep
 
     private fun drawResultWithBackground(
         resultString: String,
-        graphics: GuiGraphicsExtractor,
+        graphics: GuiGraphics,
         resultColor: Int
     ): Int {
         val font = Minecraft.getInstance().font
@@ -172,8 +170,7 @@ class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creep
             getResultY() - 10,
             getResultX() + scaledWidth + 10,
             getResultY() + scaledHeight,
-            //Color(40, 40, 40, 100).rgb
-                    Color(40, 40, 40, 100).rgb
+            Color(40, 40, 40, 100).rgb
         )
         graphics.fill(
             getResultX() - 7,
@@ -195,52 +192,26 @@ class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creep
      * Position helpers
      */
 
-    private fun calcImageSize() : Int {
-        return creeperWidth
-    }
-
-    private fun getRollingX() : Int {
-        return width / 2 + width / 16 + 2
-    }
-
-    private fun getRollingY() : Int {
-        return height / 2 - mcFont.lineHeight - 26
-    }
-
-    private fun getResultX() : Int {
-        return getRollingX() + 2
-    }
-
-    private fun getResultY() : Int {
-        return getRollingY() + mcFont.lineHeight * 4 - 10
-    }
-
-    private fun getSliderX() : Int {
-        return getResultX() - 10
-    }
-
-    private fun getSliderY() : Int {
-        return getResultY() + 40
-    }
-
-    private fun getPictureX() : Int {
-        return width / 2 - calcImageSize() - width / 16 + (calcImageSize() / 6)
-    }
-
-    private fun getPictureY() : Int {
-        return height / 2 - calcImageSize() / 2
-    }
+    private fun calcImageSize(): Int = creeperWidth
+    private fun getRollingX(): Int = width / 2 + width / 16 + 2
+    private fun getRollingY(): Int = height / 2 - mcFont.lineHeight - 26
+    private fun getResultX(): Int = getRollingX() + 2
+    private fun getResultY(): Int = getRollingY() + mcFont.lineHeight * 4 - 10
+    private fun getSliderX(): Int = getResultX() - 10
+    private fun getSliderY(): Int = getResultY() + 40
+    private fun getPictureX(): Int = width / 2 - calcImageSize() - width / 16 + (calcImageSize() / 6)
+    private fun getPictureY(): Int = height / 2 - calcImageSize() / 2
 
     /**
      * Other helpers
      */
 
-    private fun getResultString() : String {
+    private fun getResultString(): String {
         return if (!isOver) getStateString()
-        else if(state == State.ALLOW) "Allowed" else "Denied"
+        else if (state == State.ALLOW) "Allowed" else "Denied"
     }
 
-    private fun updateRollingText() : String {
+    private fun updateRollingText(): String {
         val output = StringBuilder()
         output.append("Rolling")
 
@@ -262,10 +233,10 @@ class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creep
         isOver = true
 
         overTimer.reset()
-        if (state == State.DENY) Minecraft.getInstance().player?.playSound(SoundEvents.PLAYER_LEVELUP)
+        if (state == State.DENY) Minecraft.getInstance().player?.playSound(SoundEvents.PLAYER_LEVELUP, 1f, 1f)
         else {
-            Minecraft.getInstance().player?.playSound(SoundEvents.CREEPER_PRIMED)
-            Minecraft.getInstance().player?.playSound(SoundEvents.VILLAGER_NO)
+            Minecraft.getInstance().player?.playSound(SoundEvents.CREEPER_PRIMED, 1f, 1f)
+            Minecraft.getInstance().player?.playSound(SoundEvents.VILLAGER_NO, 1f, 1f)
         }
     }
 
@@ -277,7 +248,7 @@ class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creep
         onClose()
     }
 
-    private fun getStateString() : String {
+    private fun getStateString(): String {
         if (secTimer.passed(1000)) {
             if (currentStep != 3) currentStep += 1
             secTimer.reset()
@@ -289,7 +260,6 @@ class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creep
 
             Minecraft.getInstance().player?.playSound(SoundEvents.FLINTANDSTEEL_USE)
         }
-
 
         if (trigger) {
             state = State.ALLOW
@@ -307,11 +277,6 @@ class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creep
     /**
      * Necessary overrides
      */
-    override fun shouldCloseOnEsc(): Boolean {
-        return false
-    }
-
-    override fun isPauseScreen(): Boolean {
-        return false
-    }
+    override fun shouldCloseOnEsc(): Boolean = false
+    override fun isPauseScreen(): Boolean = false
 }

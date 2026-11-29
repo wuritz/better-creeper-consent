@@ -6,6 +6,7 @@
 package wuritz.bcc.network.handling
 
 import net.minecraft.core.particles.ParticleTypes
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.monster.Creeper
 import wuritz.bcc.network.CreeperQueue
@@ -16,7 +17,7 @@ import wuritz.bcc.utils.message.MessageSender
 object ClientPayloadHandler {
 
     fun handleLucky(player: ServerPlayer, creeperId: Int) {
-        val world = player.level()
+        val world = player.serverLevel()
 
         val creeper = world.getEntity(creeperId)
         if (creeper !is Creeper) return
@@ -27,7 +28,7 @@ object ClientPayloadHandler {
     }
 
     fun handleResponse(player: ServerPlayer, creeperId: Int, allowed: Boolean, playerInitialized: Boolean) {
-        val world = player.level()
+        val world = player.serverLevel()
         val creeper = world.getEntity(creeperId)
 
         if (creeper !is Creeper) return Constants.LOG.error("{} sent a consent to a non-creeper entity: id {}", player.name.string, creeperId)

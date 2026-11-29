@@ -7,7 +7,7 @@ package wuritz.bcc.screens
 
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.*
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
@@ -108,37 +108,21 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
     /**
      * Render
      */
-    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
-        //graphics.fill(width / 2 - 2, height, width / 2 + 2, 0, Color(26, 125, 74, 255).rgb)
-        //graphics.fill(0, height / 2 - 2, width, height / 2 + 2, Color(26, 125, 74, 255).rgb)
+    override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+        super.render(graphics, mouseX, mouseY, partialTick)
+    }
 
-        // Background
+    override fun renderBackground(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
         graphics.fill(0, 0, width, height, 0xAA050A05.toInt())
-
-        // Another background
-        /*graphics.fill(
-            getPictureX() - 25,
-            getPictureY() - 25,
-            getDenyButtonX() + BUTTON_WIDTH + 45,
-            getPictureY() + 300,
-            Color(45, 61, 43, 180).rgb)
-        graphics.fill(
-            getPictureX() - 20,
-            getPictureY() - 20,
-            getDenyButtonX() + BUTTON_WIDTH + 40,
-            getPictureY() + 295,
-            Color(17, 23, 16, 180).rgb)*/
 
         // Middle separator
         graphics.fill(width / 2 - 1, height / 4, width / 2 + 1, (height * 0.75).toInt(), Color(100, 100, 100, 255).rgb)
 
         // Button auras
         drawButtonAuras(mouseX, mouseY, graphics)
-
-        super.extractRenderState(graphics, mouseX, mouseY, a)
     }
 
-    private fun drawButtonAuras(mouseX: Int, mouseY: Int, graphics: GuiGraphicsExtractor) {
+    private fun drawButtonAuras(mouseX: Int, mouseY: Int, graphics: GuiGraphics) {
         val auraX = arrayOf(getButtonX() - 2, getButtonX() + totalButtonWidth + 2) // x0, x1
 
         val allowAura = arrayOf(getAllowButtonY() - 2, getAllowButtonY() + 2 + BUTTON_HEIGHT) // y0, y1
@@ -200,7 +184,7 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
     fun pressedGambling() {
         allowedToClose = true
         onClose()
-        Minecraft.getInstance().setScreenAndShow(GamblingScreen(creeperId, creeperVisual, allowButton.width))
+        Minecraft.getInstance().setScreen(GamblingScreen(creeperId, creeperVisual, allowButton.width))
     }
 
     override fun onClose() {
