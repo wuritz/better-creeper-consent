@@ -38,7 +38,7 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
     override fun init() {
         glows.clear()
 
-        val font = minecraft.font
+        val font = Minecraft.getInstance().font
 
         val allow = makeButton(creeper.answers.allow, creeper.tooltips.allow, ChatFormatting.GREEN)
         { pressedAllow() }
@@ -109,7 +109,7 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
     /**
      * Render
      */
-    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+    override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
         // Backdrop and separator
         graphics.fill(0, 0, width, height, Theme.BACKDROP)
         graphics.fill(width / 2 - 1, height / 4, width / 2 + 1, (height * 0.75).toInt(), Theme.SEPARATOR)
@@ -119,7 +119,7 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
         lastFrame = now
         for (glow in glows) glow.render(graphics, dt)
 
-        super.extractRenderState(graphics, mouseX, mouseY, a)
+        super.render(graphics, mouseX, mouseY, partialTick)
     }
 
     /**
