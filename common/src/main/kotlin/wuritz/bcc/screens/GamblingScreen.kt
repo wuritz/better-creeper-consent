@@ -95,7 +95,7 @@ class GamblingScreen(
 
         if (Random.nextInt() % 2 == 0) trigger = true
         isOver = false
-        resultMix = 0fs
+        resultMix = 0f
         lastFrame = System.nanoTime()
     }
 
