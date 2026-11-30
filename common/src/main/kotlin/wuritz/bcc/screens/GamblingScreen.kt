@@ -8,6 +8,7 @@ package wuritz.bcc.screens
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.ImageWidget
+import net.minecraft.client.gui.components.Renderable
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
@@ -86,13 +87,15 @@ class GamblingScreen(
         panelH = PANEL_H.toFloat()
 
         val imageSize = calcImageSize()
-        addRenderableWidget(
-            ImageWidget.texture(imageSize, imageSize, creeperImage, imageSize, imageSize)
-        ).setPosition(getPictureX(), getPictureY())
+        val picX = getPictureX()
+        val picY = getPictureY()
+        addRenderableOnly(Renderable { graphics, i, i1, f ->
+            RenderUtils.drawBlendedImage(graphics, creeperImage, picX, picY, imageSize, imageSize)
+        })
 
         if (Random.nextInt() % 2 == 0) trigger = true
         isOver = false
-        resultMix = 0f
+        resultMix = 0fs
         lastFrame = System.nanoTime()
     }
 

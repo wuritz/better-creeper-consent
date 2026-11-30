@@ -18,6 +18,7 @@ import wuritz.bcc.network.payloads.incoming.ResponsePayload
 import wuritz.bcc.platform.Services
 import wuritz.bcc.screens.mechanics.Glow
 import wuritz.bcc.screens.mechanics.Theme
+import wuritz.bcc.utils.RenderUtils
 
 class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
 
@@ -73,19 +74,20 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
          * Pictures
          */
         val imageSize = calcImageSize()
-        addRenderableWidget(ImageWidget.texture(
-            imageSize, imageSize,
-            creeperVisual,
-            imageSize, imageSize))
-            .setPosition(getPictureX(), getPictureY())
+        val picX = getPictureX()
+        val picY = getPictureY()
+        addRenderableOnly(Renderable { graphics, i, i1, f ->
+            RenderUtils.drawBlendedImage(graphics, creeperVisual, picX, picY, imageSize, imageSize)
+        })
 
         val signX = calcSignX()
         val signY = calcSignY()
         val signW = calcSignSize()
         val signH = signW / 2
 
-        addRenderableWidget(ImageWidget.texture(signW, signH, signId, signW, signH))
-            .setPosition(signX, signY)
+        addRenderableOnly(Renderable { graphics, i, i1, f ->
+            RenderUtils.drawBlendedImage(graphics, signId, signX, signY, signW, signH)
+        })
 
         //val signTextScale = width / 960f * guiScale / 2
         val signTextW = MultiLineTextWidget(Component.literal(creeper.question), Minecraft.getInstance().font)
@@ -109,16 +111,24 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
     /**
      * Render
      */
-    override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun renderBackground(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+        // Leave this line out for no blur (matches GamblingScreen).
+        // Uncomment it ONLY if you want the 3D world behind the screen blurred while keeping the UI crisp:
+        // renderBlurredBackground(partialTick)
+
         // Backdrop and separator
         graphics.fill(0, 0, width, height, Theme.BACKDROP)
         graphics.fill(width / 2 - 1, height / 4, width / 2 + 1, (height * 0.75).toInt(), Theme.SEPARATOR)
 
+        // Button glows (drawn before widgets so buttons sit on top)
         val now = System.nanoTime()
         val dt = ((now - lastFrame) / 1e9f).coerceAtMost(0.1f)
         lastFrame = now
         for (glow in glows) glow.render(graphics, dt)
+    }
 
+    override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+        // Runs renderBackground() first, then renders all widgets (buttons, images, text) on top
         super.render(graphics, mouseX, mouseY, partialTick)
     }
 

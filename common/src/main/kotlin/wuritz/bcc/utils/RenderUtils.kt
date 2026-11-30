@@ -5,9 +5,11 @@
 
 package wuritz.bcc.utils
 
+import com.mojang.blaze3d.systems.RenderSystem
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.network.chat.Component
+import net.minecraft.resources.ResourceLocation
 
 object RenderUtils {
 
@@ -28,6 +30,20 @@ object RenderUtils {
         )
 
         pose.popPose()
+    }
+
+    fun drawBlendedImage(
+        graphics: GuiGraphics,
+        texture: ResourceLocation,
+        x: Int,
+        y: Int,
+        width: Int,
+        height: Int
+    ) {
+        RenderSystem.enableBlend()
+        RenderSystem.defaultBlendFunc()
+        graphics.blit(texture, x, y, 0f, 0f, width, height, width, height)
+        RenderSystem.disableBlend()
     }
 
     fun getTextWidth(text: String): Int {
