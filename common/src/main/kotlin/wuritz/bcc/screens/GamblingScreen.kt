@@ -212,20 +212,13 @@
         }
 
         private fun updateRollingText() : String {
-            val output = StringBuilder()
-            output.append("Rolling")
-
             if (rollTextTimer.passed(250)) {
                 rollTextTimer.reset()
                 rtState++
-                if (rtState > 3) rtState = 0
+                if (rtState > ROLLING.size - 1) rtState = 0
             }
 
-            for (i in 0..<rtState) {
-                output.append(".")
-            }
-
-            return output.toString()
+            return ROLLING[rtState]
         }
 
         private fun isRollOver() {

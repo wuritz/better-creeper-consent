@@ -25,7 +25,6 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
     val creeperVisual = Creepers().getImage(creeper.imagePath)
     val signId = BCCCommon.id("others/sign.png")
 
-    // button
     val BUTTON_HEIGHT = 20
 
     var allowedToClose = false
@@ -35,8 +34,6 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
 
     private val glows = ArrayList<Glow>(3)
     private var lastFrame = System.nanoTime()
-
-    // Coordinates
 
     override fun init() {
         glows.clear()
@@ -117,7 +114,6 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
         graphics.fill(0, 0, width, height, Theme.BACKDROP)
         graphics.fill(width / 2 - 1, height / 4, width / 2 + 1, (height * 0.75).toInt(), Theme.SEPARATOR)
 
-        // Eased glows, drawn under the widgets
         val now = System.nanoTime()
         val dt = ((now - lastFrame) / 1e9f).coerceAtMost(0.1f)
         lastFrame = now
