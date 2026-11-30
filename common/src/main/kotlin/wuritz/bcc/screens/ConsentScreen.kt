@@ -9,13 +9,15 @@ import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.*
+import net.minecraft.client.gui.layouts.LinearLayout
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 import wuritz.bcc.BCCCommon
 import wuritz.bcc.utils.creeper.Creepers
 import wuritz.bcc.network.payloads.incoming.ResponsePayload
 import wuritz.bcc.platform.Services
-import java.awt.Color
+import wuritz.bcc.screens.mechanics.Glow
+import wuritz.bcc.screens.mechanics.Theme
 
 class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
 
@@ -23,7 +25,6 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
     val creeperVisual = Creepers().getImage(creeper.imagePath)
     val signId = BCCCommon.id("others/sign.png")
 
-    // button
     val BUTTON_HEIGHT = 20
 
     var allowedToClose = false
@@ -31,48 +32,42 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
     val totalButtonWidth = 130
     lateinit var allowButton: Button
 
-    // Coordinates
+    private val glows = ArrayList<Glow>(3)
+    private var lastFrame = System.nanoTime()
 
     override fun init() {
-        /**
-         * Buttons
-         */
+        glows.clear()
 
-        // Allow
-        allowButton = Button.builder(Component.literal(creeper.answers.allow)) { pressedAllow() }
-            .bounds(getButtonX(), getAllowButtonY(), totalButtonWidth, BUTTON_HEIGHT)
-            .tooltip(Tooltip.create(Component.literal(
-                creeper.tooltips.allow
-            ).withStyle(ChatFormatting.GREEN)))
-            .build()
+        val font = minecraft.font
 
-        addRenderableWidget(allowButton)
+        val allow = makeButton(creeper.answers.allow, creeper.tooltips.allow, ChatFormatting.GREEN)
+        { pressedAllow() }
+        val deny = makeButton(creeper.answers.deny, creeper.tooltips.deny, ChatFormatting.RED)
+        { pressedDeny() }
+        val gamble = makeButton(creeper.answers.gambling, creeper.tooltips.gambling, ChatFormatting.YELLOW)
+        { pressedGambling() }
+        allowButton = allow
 
-        // Deny
-        addRenderableWidget(Button.builder(Component.literal(creeper.answers.deny)) { pressedDeny() }
-            .bounds(getButtonX(), getDenyButtonY(), totalButtonWidth, BUTTON_HEIGHT)
-            .tooltip(Tooltip.create(Component.literal(
-                creeper.tooltips.deny
-            ).withStyle(ChatFormatting.RED)))
-            .build())
+        glows += Glow(allow, Theme.ALLOW)
+        glows += Glow(deny, Theme.DENY)
+        glows += Glow(gamble, Theme.GAMBLE)
 
-        // Gambling
-        addRenderableWidget(Button.builder(Component.literal(creeper.answers.gambling)) { pressedGambling() }
-            .bounds(getButtonX(), getGamblingButtonY(), totalButtonWidth, BUTTON_HEIGHT)
-            .tooltip(Tooltip.create(Component.literal(
-                creeper.tooltips.gambling
-            ).withStyle(ChatFormatting.YELLOW)))
-            .build())
+        val column = LinearLayout.vertical().spacing(10)
+        column.addChild(MultiLineTextWidget(
+            Component.literal("A creeper is asking for permission to explode."), font).setMaxWidth(totalButtonWidth)
+        )
+        column.addChild(StringWidget(Component.literal("Make your decision!"), font))
+        column.addChild(allow)
+        column.addChild(deny)
+        column.addChild(gamble)
+        column.arrangeElements()
 
-        /**
-         * Text
-         */
-
-        addRenderableWidget(MultiLineTextWidget(Component.literal("A creeper is asking for permission to explode."), Minecraft.getInstance().font))
-            .setMaxWidth(130)
-            .setPosition(getButtonX(), getAllowButtonY() - 55)
-        addRenderableWidget(StringWidget(Component.literal("Make your decision!"), Minecraft.getInstance().font))
-            .setPosition(getButtonX(), getAllowButtonY() - 25)
+        //FrameLayout.centerInRectangle(column, width / 2, 0, width / 2, height)
+        column.setPosition(
+            width / 2 + width / 16,
+            height / 2 - BUTTON_HEIGHT - 55
+        )
+        column.visitWidgets { addRenderableWidget(it) }
 
         /**
          * Pictures
@@ -105,81 +100,26 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
         addRenderableWidget(signTextW)
     }
 
+    private fun makeButton(label: String, tooltip: String, color: ChatFormatting, onPress: () -> Unit): Button =
+        Button.builder(Component.literal(label)) { onPress() }
+            .size(totalButtonWidth, BUTTON_HEIGHT)
+            .tooltip(Tooltip.create(Component.literal(tooltip).withStyle(color)))
+            .build()
+
     /**
      * Render
      */
     override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
-        //graphics.fill(width / 2 - 2, height, width / 2 + 2, 0, Color(26, 125, 74, 255).rgb)
-        //graphics.fill(0, height / 2 - 2, width, height / 2 + 2, Color(26, 125, 74, 255).rgb)
+        // Backdrop and separator
+        graphics.fill(0, 0, width, height, Theme.BACKDROP)
+        graphics.fill(width / 2 - 1, height / 4, width / 2 + 1, (height * 0.75).toInt(), Theme.SEPARATOR)
 
-        // Background
-        graphics.fill(0, 0, width, height, 0xAA050A05.toInt())
-
-        // Another background
-        /*graphics.fill(
-            getPictureX() - 25,
-            getPictureY() - 25,
-            getDenyButtonX() + BUTTON_WIDTH + 45,
-            getPictureY() + 300,
-            Color(45, 61, 43, 180).rgb)
-        graphics.fill(
-            getPictureX() - 20,
-            getPictureY() - 20,
-            getDenyButtonX() + BUTTON_WIDTH + 40,
-            getPictureY() + 295,
-            Color(17, 23, 16, 180).rgb)*/
-
-        // Middle separator
-        graphics.fill(width / 2 - 1, height / 4, width / 2 + 1, (height * 0.75).toInt(), Color(100, 100, 100, 255).rgb)
-
-        // Button auras
-        drawButtonAuras(mouseX, mouseY, graphics)
+        val now = System.nanoTime()
+        val dt = ((now - lastFrame) / 1e9f).coerceAtMost(0.1f)
+        lastFrame = now
+        for (glow in glows) glow.render(graphics, dt)
 
         super.extractRenderState(graphics, mouseX, mouseY, a)
-    }
-
-    private fun drawButtonAuras(mouseX: Int, mouseY: Int, graphics: GuiGraphicsExtractor) {
-        val auraX = arrayOf(getButtonX() - 2, getButtonX() + totalButtonWidth + 2) // x0, x1
-
-        val allowAura = arrayOf(getAllowButtonY() - 2, getAllowButtonY() + 2 + BUTTON_HEIGHT) // y0, y1
-        val denyAura = arrayOf(getDenyButtonY() - 2, getDenyButtonY() + 2 + BUTTON_HEIGHT) // y0, y1
-        val gamblingAura = arrayOf(getGamblingButtonY() - 2, getGamblingButtonY() + BUTTON_HEIGHT + 2) // y0, y1
-
-        var allowAuraColor = Color(87, 255, 92, 100).rgb
-        var denyAuraColor = Color(255, 110, 110, 100).rgb
-        var gamblingAuraColor = Color(244, 255, 110, 100).rgb
-
-        if (mouseX >= auraX[0] && mouseX <= auraX[1]) {
-            allowAuraColor = if (mouseY >= allowAura[0] && mouseY <= allowAura[1])
-                Color(87, 255, 92, 230).rgb
-            else
-                Color(87, 255, 92, 100).rgb
-
-            denyAuraColor = if (mouseY >= denyAura[0] && mouseY <= denyAura[1])
-                Color(255, 110, 110, 230).rgb
-            else
-                Color(255, 110, 110, 100).rgb
-
-            gamblingAuraColor = if (mouseY >= gamblingAura[0] && mouseY <= gamblingAura[1])
-                Color(244, 255, 110, 230).rgb
-            else
-                Color(244, 255, 110, 100).rgb
-        }
-
-        graphics.fill(
-            auraX[0], allowAura[0], auraX[1], allowAura[1],
-            allowAuraColor
-        )
-
-        graphics.fill(
-            auraX[0], denyAura[0], auraX[1], denyAura[1],
-            denyAuraColor
-        )
-
-        graphics.fill(
-            auraX[0], gamblingAura[0], auraX[1], gamblingAura[1],
-            gamblingAuraColor
-        )
     }
 
     /**
@@ -212,23 +152,6 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
      * Position helpers
      */
 
-    private fun getButtonX() : Int {
-        return width / 2 + width / 16
-    }
-
-    private fun getAllowButtonY() : Int {
-        val boxY = height / 2 - BUTTON_HEIGHT
-        return boxY
-    }
-
-    private fun getDenyButtonY() : Int {
-        return getAllowButtonY() + BUTTON_HEIGHT + 10
-    }
-
-    private fun getGamblingButtonY() : Int {
-        //return (height * 0.75 - 40).toInt()
-        return getDenyButtonY() + BUTTON_HEIGHT + 10
-    }
 
     private fun calcImageSize() : Int {
         //return width / 6 * (minecraft.window.guiScale / 2)
