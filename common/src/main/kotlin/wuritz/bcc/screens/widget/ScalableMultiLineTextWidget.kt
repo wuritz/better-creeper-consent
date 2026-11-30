@@ -6,7 +6,7 @@
 package wuritz.bcc.screens.widget
 
 import net.minecraft.client.gui.Font
-import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.MultiLineTextWidget
 import net.minecraft.network.chat.Component
 
@@ -18,15 +18,15 @@ class ScalableMultiLineTextWidget(text: Component, mcFont: Font, val scale: Floa
         this.height = (height * scale).toInt()
     }
 
-    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+    override fun renderWidget(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
         val pose = graphics.pose()
 
-        pose.pushMatrix()
-        pose.translate(x.toFloat(), y.toFloat())
-        pose.scale(scale, scale)
-        pose.translate(-x.toFloat(), -y.toFloat())
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, a)
-        pose.popMatrix()
+        pose.pushPose()
+        pose.translate(x.toFloat(), y.toFloat(), 0f)
+        pose.scale(scale, scale, 1f)
+        pose.translate(-x.toFloat(), -y.toFloat(), 0f)
+        super.renderWidget(graphics, mouseX, mouseY, partialTick)
+        pose.popPose()
     }
 
 }

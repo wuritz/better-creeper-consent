@@ -7,7 +7,7 @@ package wuritz.bcc.screens
 
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.*
 import net.minecraft.client.gui.layouts.LinearLayout
 import net.minecraft.client.gui.screens.Screen
@@ -140,7 +140,7 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
     fun pressedGambling() {
         allowedToClose = true
         onClose()
-        Minecraft.getInstance().setScreenAndShow(GamblingScreen(creeperId, creeperVisual, allowButton.width))
+        Minecraft.getInstance().setScreen(GamblingScreen(creeperId, creeperVisual, allowButton.width))
     }
 
     override fun onClose() {

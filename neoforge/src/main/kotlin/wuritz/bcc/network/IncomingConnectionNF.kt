@@ -6,11 +6,8 @@
 package wuritz.bcc.network
 
 import net.minecraft.client.Minecraft
-import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket
-import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket
 import net.minecraft.server.level.ServerPlayer
 import net.neoforged.bus.api.SubscribeEvent
-import net.neoforged.neoforge.client.network.ClientPacketDistributor
 import net.neoforged.neoforge.network.PacketDistributor
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent
 import net.neoforged.neoforge.network.registration.PayloadRegistrar
@@ -34,16 +31,20 @@ object IncomingConnectionNF {
             ResponsePayload.TYPE,
             ResponsePayload.CODEC
         ) { payload, context ->
-            if (context.player() !is ServerPlayer) return@playToServer
-            ClientPayloadHandler.handleResponse(context.player() as ServerPlayer, payload.creeperId, payload.allowed, payload.playerInitialized)
+            context.enqueueWork {
+                if (context.player() !is ServerPlayer) return@enqueueWork
+                ClientPayloadHandler.handleResponse(context.player() as ServerPlayer, payload.creeperId, payload.allowed, payload.playerInitialized)
+            }
         }
 
         registrar.playToServer(
             LuckyPayload.TYPE,
             LuckyPayload.CODEC
         ) { payload, context ->
-            if (context.player() !is ServerPlayer) return@playToServer
-            ClientPayloadHandler.handleLucky(context.player() as ServerPlayer, payload.creeperId)
+            context.enqueueWork {
+                if (context.player() !is ServerPlayer) return@enqueueWork
+                ClientPayloadHandler.handleLucky(context.player() as ServerPlayer, payload.creeperId)
+            }
         }
     }
 
@@ -53,17 +54,21 @@ object IncomingConnectionNF {
             OpenConsentPayload.TYPE,
             OpenConsentPayload.CODEC
         ) { payload, context ->
-            if (Minecraft.getInstance().player == null) return@playToClient
+            context.enqueueWork {
+                val mc = Minecraft.getInstance()
+                if (mc.player == null) return@enqueueWork
 
-            val creeperId = payload.creeperId
+                val creeperId = payload.creeperId
 
-            if (!Minecraft.getInstance().gui.canInterruptScreen()) {
-                val response = ResponsePayload(creeperId,
-                    false, playerInitialized = false)
-
-                ClientPacketDistributor.sendToServer(response)
-            } else {
-                Minecraft.getInstance().gui.setScreen(ConsentScreen(creeperId))
+                if (mc.screen != null) {
+                    PacketDistributor.sendToServer(
+                        ResponsePayload(creeperId,
+                            false,
+                            playerInitialized = false
+                        ))
+                } else {
+                    mc.setScreen(ConsentScreen(creeperId))
+                }
             }
         }
         Constants.LOG.info("Client registered!")

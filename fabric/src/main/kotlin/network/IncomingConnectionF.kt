@@ -18,10 +18,10 @@ import wuritz.bcc.network.payloads.outgoing.OpenOptionsScreenPayload
 object IncomingConnectionF {
 
     fun init() {
-        PayloadTypeRegistry.clientboundPlay().register(OpenConsentPayload.TYPE, OpenConsentPayload.CODEC)
-        PayloadTypeRegistry.clientboundPlay().register(OpenOptionsScreenPayload.TYPE, OpenOptionsScreenPayload.CODEC)
-        PayloadTypeRegistry.serverboundPlay().register(ResponsePayload.TYPE, ResponsePayload.CODEC)
-        PayloadTypeRegistry.serverboundPlay().register(LuckyPayload.TYPE, LuckyPayload.CODEC)
+        PayloadTypeRegistry.playS2C().register(OpenConsentPayload.TYPE, OpenConsentPayload.CODEC)
+        PayloadTypeRegistry.playS2C().register(OpenOptionsScreenPayload.TYPE, OpenOptionsScreenPayload.CODEC)
+        PayloadTypeRegistry.playC2S().register(ResponsePayload.TYPE, ResponsePayload.CODEC)
+        PayloadTypeRegistry.playC2S().register(LuckyPayload.TYPE, LuckyPayload.CODEC)
 
         ServerPlayNetworking.registerGlobalReceiver(
             ResponsePayload.TYPE
