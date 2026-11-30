@@ -15,6 +15,7 @@ import net.minecraft.sounds.SoundEvents
 import wuritz.bcc.network.payloads.incoming.LuckyPayload
 import wuritz.bcc.network.payloads.incoming.ResponsePayload
 import wuritz.bcc.platform.Services
+import wuritz.bcc.utils.Constants
 import wuritz.bcc.utils.RenderUtils
 import wuritz.bcc.utils.timer.CacheTimer
 import java.awt.Color
@@ -185,7 +186,7 @@ class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creep
 
         RenderUtils.renderScaledText(
             graphics, resultString,
-            getResultX(), getResultY(), 20, resultColor, 4f, isOver
+            getResultX(), getResultY(), 20, resultColor, textScale, isOver
         )
 
         return scaledWidth

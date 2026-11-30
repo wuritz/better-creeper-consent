@@ -15,6 +15,7 @@ import wuritz.bcc.BCCCommon
 import wuritz.bcc.utils.creeper.Creepers
 import wuritz.bcc.network.payloads.incoming.ResponsePayload
 import wuritz.bcc.platform.Services
+import wuritz.bcc.utils.Constants
 import java.awt.Color
 
 class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
