@@ -86,6 +86,6 @@ tasks.named('compileKotlin') {
     dependsOn(configurations.commonKotlin)
 }
 
-tasks.named('jar') {
+tasks.named('remapJar') {
     archiveClassifier = project.name
 }
