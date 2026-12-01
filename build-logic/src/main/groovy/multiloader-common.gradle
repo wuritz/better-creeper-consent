@@ -13,6 +13,9 @@ java {
     withJavadocJar()
 }
 
+tasks.named('sourcesJar') { enabled = false }
+tasks.named('javadocJar') { enabled = false }
+
 tasks.withType(Jar).configureEach {
     from(rootProject.file('LICENSE')) {
         rename { "${it}_${mod_name}" }
