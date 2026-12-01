@@ -12,7 +12,7 @@
         "sources": "https://github.com/wuritz/better-creeper-consent"
     },
     "license": "${license}",
-    "icon": "icon.png",
+    "icon": "assets/${mod_id}/icon.png",
     "environment": "*",
     "entrypoints": {
         "main": [
