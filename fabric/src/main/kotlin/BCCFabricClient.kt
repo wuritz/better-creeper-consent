@@ -26,14 +26,14 @@ object BCCFabricClient : ClientModInitializer {
 
 				//Constants.LOG.info("Received open screen packet for creeper {}", creeperId)
 
-				if (!context.client().gui.canInterruptScreen()) ClientPlayNetworking.send(
+				if (!context.client().canInterruptScreen()) ClientPlayNetworking.send(
 					ResponsePayload(
 						creeperId,
 						false,
 						false
 					)
 				)
-				else context.client().gui.setScreen(ConsentScreen(creeperId))
+				else context.client().setScreen(ConsentScreen(creeperId))
 			}
         }
 

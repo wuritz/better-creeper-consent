@@ -59,7 +59,7 @@ object MessageSender {
     private fun isInsideCave(player: ServerPlayer): Boolean {
         val biomeHolder = player.level().getBiome(player.blockPosition())
 
-        if (biomeHolder.`is`(Biomes.LUSH_CAVES) || biomeHolder.`is`(Biomes.DRIPSTONE_CAVES) || biomeHolder.`is`(Biomes.SULFUR_CAVES))
+        if (biomeHolder.`is`(Biomes.LUSH_CAVES) || biomeHolder.`is`(Biomes.DRIPSTONE_CAVES))
             return true
         else {
             val skyLight = player.level().getBrightness(LightLayer.SKY, player.blockPosition())

@@ -57,13 +57,13 @@ object IncomingConnectionNF {
 
             val creeperId = payload.creeperId
 
-            if (!Minecraft.getInstance().gui.canInterruptScreen()) {
+            if (!Minecraft.getInstance().canInterruptScreen()) {
                 val response = ResponsePayload(creeperId,
                     false, playerInitialized = false)
 
                 ClientPacketDistributor.sendToServer(response)
             } else {
-                Minecraft.getInstance().gui.setScreen(ConsentScreen(creeperId))
+                Minecraft.getInstance().setScreen(ConsentScreen(creeperId))
             }
         }
         Constants.LOG.info("Client registered!")
