@@ -7,11 +7,10 @@ package wuritz.bcc.screens
 
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
-import net.minecraft.client.gui.components.ImageWidget
 import net.minecraft.client.gui.components.Renderable
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvents
 import wuritz.bcc.network.payloads.incoming.LuckyPayload
 import wuritz.bcc.network.payloads.incoming.ResponsePayload
@@ -27,7 +26,7 @@ import kotlin.random.Random
 
 class GamblingScreen(
     val creeperId: Int,
-    val creeperImage: ResourceLocation,
+    val creeperImage: Identifier,
     val creeperWidth: Int
 ) : Screen(Component.literal("Consent Roll")) {
 

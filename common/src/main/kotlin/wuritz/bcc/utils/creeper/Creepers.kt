@@ -5,7 +5,7 @@
 
 package wuritz.bcc.utils.creeper
 
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import wuritz.bcc.BCCCommon
 
 enum class CreeperPersonalities {
@@ -48,7 +48,7 @@ class Creepers {
         return creepers.random()
     }
 
-    fun getImage(imagePath: String) : ResourceLocation {
+    fun getImage(imagePath: String) : Identifier {
         return BCCCommon.id(imagePath)
     }
 }
