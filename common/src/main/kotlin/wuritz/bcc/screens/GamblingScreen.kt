@@ -16,6 +16,7 @@
     import wuritz.bcc.network.payloads.incoming.ResponsePayload
     import wuritz.bcc.platform.Services
     import wuritz.bcc.screens.mechanics.Theme
+    import wuritz.bcc.utils.Constants
     import wuritz.bcc.utils.RenderUtils
     import wuritz.bcc.utils.timer.CacheTimer
     import java.util.concurrent.TimeUnit
@@ -134,8 +135,8 @@
             val areaH = h - barSpace
             RenderUtils.renderScaledText(
                 graphics, text,
-                x + (PANEL_W - textW) / 2,
-                y + ((areaH - textH) / 2).toInt() - 4,
+                x + (PANEL_W - textW) / 2 + 1,
+                y + ((areaH - textH) / 2).toInt() - 3,
                 20, color, resultScale, isOver
             )
 
