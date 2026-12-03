@@ -5,27 +5,45 @@
 
 package wuritz.bcc.utils
 
+import com.mojang.blaze3d.systems.RenderSystem
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.network.chat.Component
-import kotlin.math.ceil
+import net.minecraft.resources.ResourceLocation
 
 object RenderUtils {
 
     /**
      * @return array of scaled width & height
      */
-    fun renderScaledText(graphics: GuiGraphicsExtractor, text: String, textX: Int, textY: Int, textWidth: Int, color: Int, scale: Float, dropShadow: Boolean) {
-        val matrices = graphics.pose()
+    fun renderScaledText(graphics: GuiGraphics, text: String, textX: Int, textY: Int, textWidth: Int, color: Int, scale: Float, dropShadow: Boolean) {
+        val pose = graphics.pose()
 
-        matrices.pushMatrix()
-        matrices.scale(scale, scale)
+        pose.pushPose()
+        pose.scale(scale, scale, 1f)
 
-        graphics.text(Minecraft.getInstance().font,
+        graphics.drawString(
+            Minecraft.getInstance().font,
             Component.literal(text),
-            (textX / scale).toInt(), (textY / scale).toInt(), color, dropShadow)
+            (textX / scale).toInt(), (textY / scale).toInt(),
+            color, dropShadow
+        )
 
-        matrices.popMatrix()
+        pose.popPose()
+    }
+
+    fun drawBlendedImage(
+        graphics: GuiGraphics,
+        texture: ResourceLocation,
+        x: Int,
+        y: Int,
+        width: Int,
+        height: Int
+    ) {
+        RenderSystem.enableBlend()
+        RenderSystem.defaultBlendFunc()
+        graphics.blit(texture, x, y, 0f, 0f, width, height, width, height)
+        RenderSystem.disableBlend()
     }
 
     fun getTextWidth(text: String): Int {

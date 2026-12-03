@@ -7,7 +7,7 @@ package wuritz.bcc.screens
 
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.*
 import net.minecraft.client.gui.layouts.LinearLayout
 import net.minecraft.client.gui.screens.Screen
@@ -18,6 +18,7 @@ import wuritz.bcc.network.payloads.incoming.ResponsePayload
 import wuritz.bcc.platform.Services
 import wuritz.bcc.screens.mechanics.Glow
 import wuritz.bcc.screens.mechanics.Theme
+import wuritz.bcc.utils.RenderUtils
 
 class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
 
@@ -38,7 +39,7 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
     override fun init() {
         glows.clear()
 
-        val font = minecraft.font
+        val font = Minecraft.getInstance().font
 
         val allow = makeButton(creeper.answers.allow, creeper.tooltips.allow, ChatFormatting.GREEN)
         { pressedAllow() }
@@ -73,19 +74,20 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
          * Pictures
          */
         val imageSize = calcImageSize()
-        addRenderableWidget(ImageWidget.texture(
-            imageSize, imageSize,
-            creeperVisual,
-            imageSize, imageSize))
-            .setPosition(getPictureX(), getPictureY())
+        val picX = getPictureX()
+        val picY = getPictureY()
+        addRenderableOnly(Renderable { graphics, i, i1, f ->
+            RenderUtils.drawBlendedImage(graphics, creeperVisual, picX, picY, imageSize, imageSize)
+        })
 
         val signX = calcSignX()
         val signY = calcSignY()
         val signW = calcSignSize()
         val signH = signW / 2
 
-        addRenderableWidget(ImageWidget.texture(signW, signH, signId, signW, signH))
-            .setPosition(signX, signY)
+        addRenderableOnly(Renderable { graphics, i, i1, f ->
+            RenderUtils.drawBlendedImage(graphics, signId, signX, signY, signW, signH)
+        })
 
         //val signTextScale = width / 960f * guiScale / 2
         val signTextW = MultiLineTextWidget(Component.literal(creeper.question), Minecraft.getInstance().font)
@@ -109,17 +111,25 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
     /**
      * Render
      */
-    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+    override fun renderBackground(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+        // Leave this line out for no blur (matches GamblingScreen).
+        // Uncomment it ONLY if you want the 3D world behind the screen blurred while keeping the UI crisp:
+        // renderBlurredBackground(partialTick)
+
         // Backdrop and separator
         graphics.fill(0, 0, width, height, Theme.BACKDROP)
         graphics.fill(width / 2 - 1, height / 4, width / 2 + 1, (height * 0.75).toInt(), Theme.SEPARATOR)
 
+        // Button glows (drawn before widgets so buttons sit on top)
         val now = System.nanoTime()
         val dt = ((now - lastFrame) / 1e9f).coerceAtMost(0.1f)
         lastFrame = now
         for (glow in glows) glow.render(graphics, dt)
+    }
 
-        super.extractRenderState(graphics, mouseX, mouseY, a)
+    override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+        // Runs renderBackground() first, then renders all widgets (buttons, images, text) on top
+        super.render(graphics, mouseX, mouseY, partialTick)
     }
 
     /**
@@ -140,7 +150,7 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
     fun pressedGambling() {
         allowedToClose = true
         onClose()
-        Minecraft.getInstance().setScreenAndShow(GamblingScreen(creeperId, creeperVisual, allowButton.width))
+        Minecraft.getInstance().setScreen(GamblingScreen(creeperId, creeperVisual, allowButton.width))
     }
 
     override fun onClose() {
