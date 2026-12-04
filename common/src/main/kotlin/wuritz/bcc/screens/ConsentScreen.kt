@@ -17,6 +17,7 @@ import wuritz.bcc.network.payloads.incoming.ResponsePayload
 import wuritz.bcc.platform.Services
 import wuritz.bcc.screens.widget.Glow
 import wuritz.bcc.screens.widget.VersionText
+import wuritz.bcc.utils.RenderUtils
 import wuritz.bcc.utils.creeper.Creepers
 
 class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
@@ -114,10 +115,6 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
      * Render
      */
     override fun renderBackground(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
-        // Leave this line out for no blur (matches GamblingScreen).
-        // Uncomment it ONLY if you want the 3D world behind the screen blurred while keeping the UI crisp:
-        // renderBlurredBackground(partialTick)
-
         // Backdrop and separator
         graphics.fill(0, 0, width, height, Theme.BACKDROP)
         graphics.fill(width / 2 - 1, height / 4, width / 2 + 1, (height * 0.75).toInt(), Theme.SEPARATOR)
@@ -131,9 +128,10 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
         versionText.canRender(mouseX, mouseY)
         versionText.render(graphics, dt)
 
-        super.extractRenderState(graphics, mouseX, mouseY, a)
+        super.renderBackground(graphics, mouseX, mouseY, partialTick)
+    }
+
     override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
-        // Runs renderBackground() first, then renders all widgets (buttons, images, text) on top
         super.render(graphics, mouseX, mouseY, partialTick)
     }
 
@@ -159,7 +157,13 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
     }
 
     override fun onClose() {
-        if (!allowedToClose) Services.SEND_PAYLOAD.sendPayload(ResponsePayload(creeperId, false, playerInitialized = true))
+        if (!allowedToClose) Services.SEND_PAYLOAD.sendPayload(
+            ResponsePayload(
+                creeperId,
+                false,
+                playerInitialized = true
+            )
+        )
         super.onClose()
     }
 
@@ -167,28 +171,27 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
      * Position helpers
      */
 
-
-    private fun calcImageSize() : Int {
+    private fun calcImageSize(): Int {
         return allowButton.width
     }
 
-    private fun getPictureX() : Int {
+    private fun getPictureX(): Int {
         return width / 2 - calcImageSize() - width / 16 + (calcImageSize() / 6)
     }
 
-    private fun getPictureY() : Int {
+    private fun getPictureY(): Int {
         return height / 2 - calcImageSize() / 2 - height / 16
     }
 
-    private fun calcSignX() : Int {
+    private fun calcSignX(): Int {
         return getPictureX() + (calcImageSize() / 2 - calcSignSize() / 2)
     }
 
-    private fun calcSignY() : Int {
+    private fun calcSignY(): Int {
         return (height * 0.75 - height / 6).toInt()
     }
 
-    private fun calcSignSize() : Int {
+    private fun calcSignSize(): Int {
         return (calcImageSize() * 0.8).toInt()
     }
 
@@ -202,5 +205,4 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
     override fun isPauseScreen(): Boolean {
         return false
     }
-
 }

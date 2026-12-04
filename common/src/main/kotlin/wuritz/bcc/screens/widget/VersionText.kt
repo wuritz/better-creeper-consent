@@ -6,11 +6,10 @@
 package wuritz.bcc.screens.widget
 
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiGraphics
 import wuritz.bcc.screens.mechanics.Animation
 import wuritz.bcc.utils.Constants
 import java.awt.Color
-import kotlin.math.exp
 
 class VersionText(val vtX: Int, val vtY: Int) {
 
@@ -23,11 +22,11 @@ class VersionText(val vtX: Int, val vtY: Int) {
     /**
      * Main render
      */
-    fun render(graphics: GuiGraphicsExtractor, dt: Float) {
+    fun render(graphics: GuiGraphics, dt: Float) {
         alpha = if (doRender) Animation.ease(alpha, 255f, 15f, dt)
                     else Animation.ease(alpha, 0f, 15f, dt)
 
-        graphics.text(
+        graphics.drawString(
             font,
             text,
             vtX, vtY,
