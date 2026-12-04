@@ -24,66 +24,64 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
-class GamblingScreen(
-    val creeperId: Int,
-    val creeperImage: Identifier,
-    val creeperWidth: Int
-) : Screen(Component.literal("Consent Roll")) {
+class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creeperWidth: Int) : Screen(Component.literal("Consent Roll")) {
 
-    private companion object {
-        const val ROLL_MS = 5000
-        const val PANEL_W = 130
-        const val PANEL_H = 50
-        const val PAD = 8
-        val ROLLING = arrayOf("Rolling", "Rolling.", "Rolling..", "Rolling...")
-    }
+        private companion object {
+            const val ROLL_MS = 5000
+            const val PANEL_W = 130
+            const val PANEL_H = 50
+            const val PAD = 8
+            val ROLLING = arrayOf("Rolling", "Rolling.", "Rolling..", "Rolling...")
+        }
 
-    var state = State.ALLOW
+        var state = State.ALLOW
 
-    val secTimer = CacheTimer()
-    val rollTimer = CacheTimer()
-    val endTimer = CacheTimer()
-    val overTimer = CacheTimer()
-    val rollTextTimer = CacheTimer()
+        val secTimer = CacheTimer()
+        val rollTimer = CacheTimer()
+        val endTimer = CacheTimer()
+        val overTimer = CacheTimer()
+        val rollTextTimer = CacheTimer()
 
-    val steps = listOf( // 50, 100, 250, 500
-        Random.nextInt(30, 80),
-        Random.nextInt(80, 110),
-        Random.nextInt(230, 280),
-        Random.nextInt(380, 550)
-    )
-
-    var currentStep = 0
-    var trigger = false
-    var isOver = false
-    val mcFont = Minecraft.getInstance().font
-
-    var rtState = 0
-
-    // Animation
-    var lastFrame = System.nanoTime()
-    var resultMix = 0f
-
-    private val resultScale: Float = run {
-        val widest = maxOf(
-            mcFont.width("Allow"), mcFont.width("Deny"),
-            mcFont.width("Allowed"), mcFont.width("Denied")
+        val steps = listOf( // 50, 100, 250, 500
+            Random.nextInt(30, 80),
+            Random.nextInt(80, 110),
+            Random.nextInt(230, 280),
+            Random.nextInt(380, 550)
         )
-        minOf(4f, (PANEL_W - PAD * 2) / widest.toFloat())
-    }
 
-    private fun panelX() = Theme.columnX(width)
-    private fun panelY() = getRollingY() + 20
-    private var panelH = PANEL_H.toFloat()
-    private val compactH = (mcFont.lineHeight * resultScale).toInt() + PAD * 2 + 4
+        var currentStep = 0
+        var trigger = false
+        var isOver = false
+        val mcFont = Minecraft.getInstance().font
 
-    override fun init() {
-        secTimer.reset()
-        rollTimer.reset()
-        endTimer.reset()
-        rollTextTimer.reset()
+        var rtState = 0
 
-        panelH = PANEL_H.toFloat()
+        // Animation
+        var lastFrame = System.nanoTime()
+        var resultMix = 0f
+
+        private val resultScale: Float = run {
+            val widest = maxOf(
+                mcFont.width("Allow"), mcFont.width("Deny"),
+                mcFont.width("Allowed"), mcFont.width("Denied")
+            )
+            minOf(4f, (PANEL_W - PAD * 2) / widest.toFloat())
+        }
+
+        private fun panelX() = Theme.columnX(width)
+        private fun panelY() = getRollingY() + 20
+        private var panelH = PANEL_H.toFloat()
+        private val compactH = (mcFont.lineHeight * resultScale).toInt() + PAD * 2 + 4
+
+        lateinit var versionText: VersionText
+
+        override fun init() {
+            secTimer.reset()
+            rollTimer.reset()
+            endTimer.reset()
+            rollTextTimer.reset()
+
+            panelH = PANEL_H.toFloat()
 
         val imageSize = calcImageSize()
         val picX = getPictureX()
@@ -92,11 +90,13 @@ class GamblingScreen(
             RenderUtils.drawBlendedImage(graphics, creeperImage, picX, picY, imageSize, imageSize)
         })
 
-        if (Random.nextInt() % 2 == 0) trigger = true
-        isOver = false
-        resultMix = 0f
-        lastFrame = System.nanoTime()
-    }
+            if (Random.nextInt() % 2 == 0) trigger = true
+            isOver = false
+            resultMix = 0f
+            lastFrame = System.nanoTime()
+
+            versionText = VersionText(5, 5)
+        }
 
     /**
      * Render functions
@@ -120,9 +120,15 @@ class GamblingScreen(
         // Rolling text
         drawRollingText(graphics)
 
-        // Result
-        drawResultPanel(getResultString(), graphics, resultColor(dt), dt)
-    }
+            // Result
+            drawResultPanel(getResultString(), graphics, resultColor(dt), dt)
+
+            // Version Text
+            versionText.canRender(mouseX, mouseY)
+            versionText.render(graphics, dt)
+
+            super.extractRenderState(graphics, mouseX, mouseY, a)
+        }
 
     private fun drawResultPanel(text: String, graphics: GuiGraphics, color: Int, dt: Float) {
         panelH = ease(panelH, if (isOver) compactH.toFloat() else PANEL_H.toFloat(), 10f, dt)
@@ -168,12 +174,8 @@ class GamblingScreen(
         return dt
     }
 
-    // Ease magic
-    private fun ease(current: Float, target: Float, speed: Float, dt: Float): Float =
-        current + (target - current) * (1f - exp(-dt * speed))
-
-    private fun drawRollingText(graphics: GuiGraphics) {
-        val text = if (isOver) "Result:" else updateRollingText()
+        private fun drawRollingText(graphics: GuiGraphicsExtractor ) {
+            val text = if (isOver) "Result:" else updateRollingText()
 
         RenderUtils.renderScaledText(
             graphics, text,
@@ -203,84 +205,87 @@ class GamblingScreen(
      * Position helpers
      */
 
-    private fun calcImageSize(): Int = creeperWidth
+        private fun calcImageSize() : Int = creeperWidth
 
-    private fun getRollingX(): Int = Theme.columnX(width) + 2
-    private fun getRollingY(): Int = height / 2 - mcFont.lineHeight - 26
+        private fun getRollingX() : Int = Theme.columnX(width) + 2
+        private fun getRollingY() : Int = height / 2 - mcFont.lineHeight - 26
 
-    private fun getPictureX(): Int =
-        width / 2 - calcImageSize() - width / 16 + (calcImageSize() / 6)
+        private fun getPictureX() : Int =
+            width / 2 - calcImageSize() - width / 16 + (calcImageSize() / 6)
+        private fun getPictureY() : Int = height / 2 - calcImageSize() / 2
 
-    private fun getPictureY(): Int = height / 2 - calcImageSize() / 2
+        /**
+         * Logic
+         */
 
-    /**
-     * Logic
-     */
-
-    private fun getResultString(): String {
-        return if (!isOver) getStateString()
-        else if (state == State.ALLOW) "Allowed" else "Denied"
-    }
-
-    private fun updateRollingText(): String {
-        if (rollTextTimer.passed(250)) {
-            rollTextTimer.reset()
-            rtState++
-            if (rtState > ROLLING.size - 1) rtState = 0
+        private fun getResultString() : String {
+            return if (!isOver) getStateString()
+            else if(state == State.ALLOW) "Allowed" else "Denied"
         }
 
-        return ROLLING[rtState]
-    }
+        private fun updateRollingText() : String {
+            if (rollTextTimer.passed(250)) {
+                rollTextTimer.reset()
+                rtState++
+                if (rtState > ROLLING.size - 1) rtState = 0
+            }
 
-    private fun isRollOver() {
-        if (!endTimer.passed(5000)) return
-        isOver = true
-
-        overTimer.reset()
-        if (state == State.DENY) {
-            Minecraft.getInstance().player?.playSound(SoundEvents.PLAYER_LEVELUP, 1.0f, 1.0f)
-        } else {
-            Minecraft.getInstance().player?.playSound(SoundEvents.CREEPER_PRIMED, 1.0f, 1.0f)
-            Minecraft.getInstance().player?.playSound(SoundEvents.VILLAGER_NO, 1.0f, 1.0f)
-        }
-    }
-
-    private fun shouldSendPacket() {
-        if (!overTimer.passed(2000)) return
-
-        if (state == State.DENY) Services.SEND_PAYLOAD.sendPayload(LuckyPayload(creeperId))
-        Services.SEND_PAYLOAD.sendPayload(ResponsePayload(creeperId, state == State.ALLOW, playerInitialized = true))
-        onClose()
-    }
-
-    private fun getStateString(): String {
-        if (secTimer.passed(1000)) {
-            if (currentStep != 3) currentStep += 1
-            secTimer.reset()
+            return ROLLING[rtState]
         }
 
-        if (rollTimer.passed(steps[currentStep])) {
-            trigger = !trigger
-            rollTimer.reset()
+        private fun isRollOver() {
+            if (!endTimer.passed(5000)) return
+            isOver = true
 
-            Minecraft.getInstance().player?.playSound(SoundEvents.FLINTANDSTEEL_USE, 1.0f, 1.0f)
+            overTimer.reset()
+            if (state == State.DENY) Minecraft.getInstance().player?.playSound(SoundEvents.PLAYER_LEVELUP)
+            else {
+                Minecraft.getInstance().player?.playSound(SoundEvents.CREEPER_PRIMED)
+                Minecraft.getInstance().player?.playSound(SoundEvents.VILLAGER_NO)
+            }
         }
 
-        if (trigger) {
-            state = State.ALLOW
-            return "Allow"
-        } else {
-            state = State.DENY
-            return "Deny"
+        private fun shouldSendPacket() {
+            if (!overTimer.passed(2000)) return
+
+            if (state == State.DENY) Services.SEND_PAYLOAD.sendPayload(LuckyPayload(creeperId))
+            Services.SEND_PAYLOAD.sendPayload(ResponsePayload(creeperId, state == State.ALLOW, playerInitialized = true))
+            onClose()
+        }
+
+        private fun getStateString() : String {
+            if (secTimer.passed(1000)) {
+                if (currentStep != 3) currentStep += 1
+                secTimer.reset()
+            }
+
+            if (rollTimer.passed(steps[currentStep])) {
+                trigger = !trigger
+                rollTimer.reset()
+
+                Minecraft.getInstance().player?.playSound(SoundEvents.FLINTANDSTEEL_USE)
+            }
+
+
+            if (trigger) {
+                state = State.ALLOW
+                return "Allow"
+            } else {
+                state = State.DENY
+                return "Deny"
+            }
+        }
+
+        enum class State { ALLOW, DENY }
+
+        /**
+         * Necessary overrides
+         */
+        override fun shouldCloseOnEsc(): Boolean {
+            return false
+        }
+
+        override fun isPauseScreen(): Boolean {
+            return false
         }
     }
-
-    enum class State { ALLOW, DENY }
-
-    /**
-     * Necessary overrides
-     */
-    override fun shouldCloseOnEsc(): Boolean = false
-
-    override fun isPauseScreen(): Boolean = false
-}
