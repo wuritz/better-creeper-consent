@@ -13,12 +13,11 @@ import net.minecraft.client.gui.layouts.LinearLayout
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 import wuritz.bcc.BCCCommon
-import wuritz.bcc.utils.creeper.Creepers
 import wuritz.bcc.network.payloads.incoming.ResponsePayload
 import wuritz.bcc.platform.Services
 import wuritz.bcc.screens.widget.Glow
 import wuritz.bcc.screens.widget.VersionText
-import wuritz.bcc.utils.Constants
+import wuritz.bcc.utils.creeper.Creepers
 
 class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
 
