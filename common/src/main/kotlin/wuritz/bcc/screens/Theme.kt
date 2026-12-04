@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-package wuritz.bcc.screens.mechanics
+package wuritz.bcc.screens
 
 /**
  * Designed to have multiple themes
