@@ -7,29 +7,24 @@ package wuritz.bcc.screens
 
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
-import net.minecraft.client.gui.components.ImageWidget
 import net.minecraft.client.gui.components.Renderable
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvents
 import wuritz.bcc.network.payloads.incoming.LuckyPayload
 import wuritz.bcc.network.payloads.incoming.ResponsePayload
 import wuritz.bcc.platform.Services
-import wuritz.bcc.screens.mechanics.Theme
+import wuritz.bcc.screens.mechanics.Animation.ease
+import wuritz.bcc.screens.widget.VersionText
 import wuritz.bcc.utils.RenderUtils
 import wuritz.bcc.utils.timer.CacheTimer
 import java.util.concurrent.TimeUnit
-import kotlin.math.exp
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
-class GamblingScreen(
-    val creeperId: Int,
-    val creeperImage: ResourceLocation,
-    val creeperWidth: Int
-) : Screen(Component.literal("Consent Roll")) {
+class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creeperWidth: Int) : Screen(Component.literal("Consent Roll")) {
 
     private companion object {
         const val ROLL_MS = 5000
@@ -78,6 +73,8 @@ class GamblingScreen(
     private var panelH = PANEL_H.toFloat()
     private val compactH = (mcFont.lineHeight * resultScale).toInt() + PAD * 2 + 4
 
+    lateinit var versionText: VersionText
+
     override fun init() {
         secTimer.reset()
         rollTimer.reset()
@@ -97,6 +94,8 @@ class GamblingScreen(
         isOver = false
         resultMix = 0f
         lastFrame = System.nanoTime()
+
+        versionText = VersionText(5, 5)
     }
 
     /**
@@ -105,10 +104,6 @@ class GamblingScreen(
 
     override fun renderBackground(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
         graphics.fill(0, 0, width, height, Theme.BACKDROP)
-    }
-
-    override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
-        super.render(graphics, mouseX, mouseY, partialTick)
 
         val dt = frameDelta()
 
@@ -123,6 +118,16 @@ class GamblingScreen(
 
         // Result
         drawResultPanel(getResultString(), graphics, resultColor(dt), dt)
+
+        // Version Text
+        versionText.canRender(mouseX, mouseY)
+        versionText.render(graphics, dt)
+
+        super.renderBackground(graphics, mouseX, mouseY, partialTick)
+    }
+
+    override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+        super.render(graphics, mouseX, mouseY, partialTick)
     }
 
     private fun drawResultPanel(text: String, graphics: GuiGraphics, color: Int, dt: Float) {
@@ -169,11 +174,7 @@ class GamblingScreen(
         return dt
     }
 
-    // Ease magic
-    private fun ease(current: Float, target: Float, speed: Float, dt: Float): Float =
-        current + (target - current) * (1f - exp(-dt * speed))
-
-    private fun drawRollingText(graphics: GuiGraphics) {
+    private fun drawRollingText(graphics: GuiGraphics ) {
         val text = if (isOver) "Result:" else updateRollingText()
 
         RenderUtils.renderScaledText(
@@ -204,26 +205,25 @@ class GamblingScreen(
      * Position helpers
      */
 
-    private fun calcImageSize(): Int = creeperWidth
+    private fun calcImageSize() : Int = creeperWidth
 
-    private fun getRollingX(): Int = Theme.columnX(width) + 2
-    private fun getRollingY(): Int = height / 2 - mcFont.lineHeight - 26
+    private fun getRollingX() : Int = Theme.columnX(width) + 2
+    private fun getRollingY() : Int = height / 2 - mcFont.lineHeight - 26
 
-    private fun getPictureX(): Int =
+    private fun getPictureX() : Int =
         width / 2 - calcImageSize() - width / 16 + (calcImageSize() / 6)
-
-    private fun getPictureY(): Int = height / 2 - calcImageSize() / 2
+    private fun getPictureY() : Int = height / 2 - calcImageSize() / 2
 
     /**
      * Logic
      */
 
-    private fun getResultString(): String {
+    private fun getResultString() : String {
         return if (!isOver) getStateString()
-        else if (state == State.ALLOW) "Allowed" else "Denied"
+        else if(state == State.ALLOW) "Allowed" else "Denied"
     }
 
-    private fun updateRollingText(): String {
+    private fun updateRollingText() : String {
         if (rollTextTimer.passed(250)) {
             rollTextTimer.reset()
             rtState++
@@ -238,11 +238,10 @@ class GamblingScreen(
         isOver = true
 
         overTimer.reset()
-        if (state == State.DENY) {
-            Minecraft.getInstance().player?.playSound(SoundEvents.PLAYER_LEVELUP, 1.0f, 1.0f)
-        } else {
-            Minecraft.getInstance().player?.playSound(SoundEvents.CREEPER_PRIMED, 1.0f, 1.0f)
-            Minecraft.getInstance().player?.playSound(SoundEvents.VILLAGER_NO, 1.0f, 1.0f)
+        if (state == State.DENY) Minecraft.getInstance().player?.playSound(SoundEvents.PLAYER_LEVELUP)
+        else {
+            Minecraft.getInstance().player?.playSound(SoundEvents.CREEPER_PRIMED)
+            Minecraft.getInstance().player?.playSound(SoundEvents.VILLAGER_NO)
         }
     }
 
@@ -254,7 +253,7 @@ class GamblingScreen(
         onClose()
     }
 
-    private fun getStateString(): String {
+    private fun getStateString() : String {
         if (secTimer.passed(1000)) {
             if (currentStep != 3) currentStep += 1
             secTimer.reset()
@@ -264,8 +263,9 @@ class GamblingScreen(
             trigger = !trigger
             rollTimer.reset()
 
-            Minecraft.getInstance().player?.playSound(SoundEvents.FLINTANDSTEEL_USE, 1.0f, 1.0f)
+            Minecraft.getInstance().player?.playSound(SoundEvents.FLINTANDSTEEL_USE)
         }
+
 
         if (trigger) {
             state = State.ALLOW
@@ -281,7 +281,11 @@ class GamblingScreen(
     /**
      * Necessary overrides
      */
-    override fun shouldCloseOnEsc(): Boolean = false
+    override fun shouldCloseOnEsc(): Boolean {
+        return false
+    }
 
-    override fun isPauseScreen(): Boolean = false
+    override fun isPauseScreen(): Boolean {
+        return false
+    }
 }

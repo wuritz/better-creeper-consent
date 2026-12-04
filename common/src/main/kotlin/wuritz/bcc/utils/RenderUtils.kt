@@ -8,8 +8,9 @@ package wuritz.bcc.utils
 import com.mojang.blaze3d.systems.RenderSystem
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 
 object RenderUtils {
 
@@ -19,8 +20,8 @@ object RenderUtils {
     fun renderScaledText(graphics: GuiGraphics, text: String, textX: Int, textY: Int, textWidth: Int, color: Int, scale: Float, dropShadow: Boolean) {
         val pose = graphics.pose()
 
-        pose.pushPose()
-        pose.scale(scale, scale, 1f)
+        pose.pushMatrix()
+        pose.scale(scale, scale)
 
         graphics.drawString(
             Minecraft.getInstance().font,
@@ -29,21 +30,25 @@ object RenderUtils {
             color, dropShadow
         )
 
-        pose.popPose()
+        pose.popMatrix()
     }
 
     fun drawBlendedImage(
         graphics: GuiGraphics,
-        texture: ResourceLocation,
+        texture: Identifier,
         x: Int,
         y: Int,
         width: Int,
         height: Int
     ) {
-        RenderSystem.enableBlend()
-        RenderSystem.defaultBlendFunc()
-        graphics.blit(texture, x, y, 0f, 0f, width, height, width, height)
-        RenderSystem.disableBlend()
+        graphics.blit(
+            RenderPipelines.GUI_TEXTURED,
+            texture,
+            x, y,
+            0f, 0f,
+            width, height,
+            width, height
+        )
     }
 
     fun getTextWidth(text: String): Int {

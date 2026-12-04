@@ -27,7 +27,7 @@ public abstract class ServerPlayerMixin {
         UUID creeperUUID = CreeperQueue.INSTANCE.getPendingCreeperForPlayer(playerUUID);
         if (creeperUUID == null) return;
 
-        Creeper creeper = (Creeper) player.serverLevel().getEntity(creeperUUID);
+        Creeper creeper = (Creeper) player.level().getEntity(creeperUUID);
         if (creeper == null) return;
         if (CreeperQueue.INSTANCE.consumePending(creeperUUID)) {
             creeper.discard();

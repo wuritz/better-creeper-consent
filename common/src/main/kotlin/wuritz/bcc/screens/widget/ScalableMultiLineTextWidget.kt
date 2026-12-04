@@ -21,12 +21,12 @@ class ScalableMultiLineTextWidget(text: Component, mcFont: Font, val scale: Floa
     override fun renderWidget(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
         val pose = graphics.pose()
 
-        pose.pushPose()
-        pose.translate(x.toFloat(), y.toFloat(), 0f)
-        pose.scale(scale, scale, 1f)
-        pose.translate(-x.toFloat(), -y.toFloat(), 0f)
+        pose.pushMatrix()
+        pose.translate(x.toFloat(), y.toFloat())
+        pose.scale(scale, scale)
+        pose.translate(-x.toFloat(), -y.toFloat())
         super.renderWidget(graphics, mouseX, mouseY, partialTick)
-        pose.popPose()
+        pose.popMatrix()
     }
 
 }
