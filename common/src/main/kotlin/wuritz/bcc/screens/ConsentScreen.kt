@@ -12,12 +12,14 @@ import net.minecraft.client.gui.components.*
 import net.minecraft.client.gui.layouts.LinearLayout
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.TextColor
 import wuritz.bcc.BCCCommon
 import wuritz.bcc.utils.creeper.Creepers
 import wuritz.bcc.network.payloads.incoming.ResponsePayload
 import wuritz.bcc.platform.Services
-import wuritz.bcc.screens.mechanics.Glow
-import wuritz.bcc.screens.mechanics.Theme
+import wuritz.bcc.screens.widget.Glow
+import wuritz.bcc.screens.widget.VersionText
+import wuritz.bcc.utils.Constants
 
 class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
 
@@ -31,6 +33,10 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
 
     val totalButtonWidth = 130
     lateinit var allowButton: Button
+
+    lateinit var versionText: VersionText
+    val vtX = 5
+    val vtY = 5
 
     private val glows = ArrayList<Glow>(3)
     private var lastFrame = System.nanoTime()
@@ -98,6 +104,8 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
 
         signTextW.setPosition(signX + (signW / 2) - signWidgetWidth / 2, signY + (signH / 2) - signWidgetHeight / 2) // genius shit
         addRenderableWidget(signTextW)
+
+        versionText = VersionText(5, 5)
     }
 
     private fun makeButton(label: String, tooltip: String, color: ChatFormatting, onPress: () -> Unit): Button =
@@ -118,6 +126,9 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
         val dt = ((now - lastFrame) / 1e9f).coerceAtMost(0.1f)
         lastFrame = now
         for (glow in glows) glow.render(graphics, dt)
+
+        versionText.canRender(mouseX, mouseY)
+        versionText.render(graphics, dt)
 
         super.extractRenderState(graphics, mouseX, mouseY, a)
     }

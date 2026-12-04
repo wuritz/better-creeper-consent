@@ -15,8 +15,6 @@
     import wuritz.bcc.network.payloads.incoming.LuckyPayload
     import wuritz.bcc.network.payloads.incoming.ResponsePayload
     import wuritz.bcc.platform.Services
-    import wuritz.bcc.screens.mechanics.Theme
-    import wuritz.bcc.utils.Constants
     import wuritz.bcc.utils.RenderUtils
     import wuritz.bcc.utils.timer.CacheTimer
     import java.util.concurrent.TimeUnit

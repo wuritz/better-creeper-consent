@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-package wuritz.bcc.screens.mechanics
+package wuritz.bcc.screens.widget
 
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.Button
+import wuritz.bcc.screens.Theme
 import kotlin.math.exp
 
 class Glow(val button: Button, val rgb: Int) {
