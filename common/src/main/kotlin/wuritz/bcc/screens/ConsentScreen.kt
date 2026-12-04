@@ -35,8 +35,6 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
     lateinit var allowButton: Button
 
     lateinit var versionText: VersionText
-    val vtX = 5
-    val vtY = 5
 
     private val glows = ArrayList<Glow>(3)
     private var lastFrame = System.nanoTime()
@@ -93,7 +91,6 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
         addRenderableWidget(ImageWidget.texture(signW, signH, signId, signW, signH))
             .setPosition(signX, signY)
 
-        //val signTextScale = width / 960f * guiScale / 2
         val signTextW = MultiLineTextWidget(Component.literal(creeper.question), Minecraft.getInstance().font)
 
         signTextW.setMaxWidth(90)
@@ -127,6 +124,7 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
         lastFrame = now
         for (glow in glows) glow.render(graphics, dt)
 
+        // Version Text
         versionText.canRender(mouseX, mouseY)
         versionText.render(graphics, dt)
 
@@ -165,7 +163,6 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
 
 
     private fun calcImageSize() : Int {
-        //return width / 6 * (minecraft.window.guiScale / 2)
         return allowButton.width
     }
 

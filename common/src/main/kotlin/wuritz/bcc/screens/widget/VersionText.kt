@@ -7,6 +7,7 @@ package wuritz.bcc.screens.widget
 
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import wuritz.bcc.screens.mechanics.Animation
 import wuritz.bcc.utils.Constants
 import java.awt.Color
 import kotlin.math.exp
@@ -19,9 +20,12 @@ class VersionText(val vtX: Int, val vtY: Int) {
     var doRender = false
     var alpha = 0f
 
+    /**
+     * Main render
+     */
     fun render(graphics: GuiGraphicsExtractor, dt: Float) {
-        alpha = if (doRender) ease(alpha, 255f, 15f, dt)
-                    else ease(alpha, 0f, 15f, dt)
+        alpha = if (doRender) Animation.ease(alpha, 255f, 15f, dt)
+                    else Animation.ease(alpha, 0f, 15f, dt)
 
         graphics.text(
             font,
@@ -31,12 +35,12 @@ class VersionText(val vtX: Int, val vtY: Int) {
         )
     }
 
+    /**
+     * Update every tick - is mouse hovered over?
+     */
     fun canRender(mouseX: Int, mouseY: Int) {
         doRender = (mouseX >= vtX && mouseX <= font.width(text)
             && mouseY >= vtY && mouseY <= font.lineHeight)
     }
-
-    private fun ease(current: Float, target: Float, speed: Float, dt: Float): Float =
-        current + (target - current) * (1f - exp(-dt * speed))
 
 }
