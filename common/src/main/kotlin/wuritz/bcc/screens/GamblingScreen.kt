@@ -73,6 +73,8 @@ class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creep
         private var panelH = PANEL_H.toFloat()
         private val compactH = (mcFont.lineHeight * resultScale).toInt() + PAD * 2 + 4
 
+        lateinit var versionText: VersionText
+
         override fun init() {
             secTimer.reset()
             rollTimer.reset()
@@ -88,11 +90,13 @@ class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creep
             RenderUtils.drawBlendedImage(graphics, creeperImage, picX, picY, imageSize, imageSize)
         })
 
-        if (Random.nextInt() % 2 == 0) trigger = true
-        isOver = false
-        resultMix = 0f
-        lastFrame = System.nanoTime()
-    }
+            if (Random.nextInt() % 2 == 0) trigger = true
+            isOver = false
+            resultMix = 0f
+            lastFrame = System.nanoTime()
+
+            versionText = VersionText(5, 5)
+        }
 
     /**
      * Render functions
@@ -116,9 +120,15 @@ class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creep
         // Rolling text
         drawRollingText(graphics)
 
-        // Result
-        drawResultPanel(getResultString(), graphics, resultColor(dt), dt)
-    }
+            // Result
+            drawResultPanel(getResultString(), graphics, resultColor(dt), dt)
+
+            // Version Text
+            versionText.canRender(mouseX, mouseY)
+            versionText.render(graphics, dt)
+
+            super.extractRenderState(graphics, mouseX, mouseY, a)
+        }
 
     private fun drawResultPanel(text: String, graphics: GuiGraphics, color: Int, dt: Float) {
         panelH = ease(panelH, if (isOver) compactH.toFloat() else PANEL_H.toFloat(), 10f, dt)
@@ -164,12 +174,8 @@ class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creep
         return dt
     }
 
-    // Ease magic
-    private fun ease(current: Float, target: Float, speed: Float, dt: Float): Float =
-        current + (target - current) * (1f - exp(-dt * speed))
-
-    private fun drawRollingText(graphics: GuiGraphics) {
-        val text = if (isOver) "Result:" else updateRollingText()
+        private fun drawRollingText(graphics: GuiGraphicsExtractor ) {
+            val text = if (isOver) "Result:" else updateRollingText()
 
         RenderUtils.renderScaledText(
             graphics, text,
@@ -199,79 +205,78 @@ class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creep
      * Position helpers
      */
 
-    private fun calcImageSize(): Int = creeperWidth
+        private fun calcImageSize() : Int = creeperWidth
 
-    private fun getRollingX(): Int = Theme.columnX(width) + 2
-    private fun getRollingY(): Int = height / 2 - mcFont.lineHeight - 26
+        private fun getRollingX() : Int = Theme.columnX(width) + 2
+        private fun getRollingY() : Int = height / 2 - mcFont.lineHeight - 26
 
-    private fun getPictureX(): Int =
-        width / 2 - calcImageSize() - width / 16 + (calcImageSize() / 6)
+        private fun getPictureX() : Int =
+            width / 2 - calcImageSize() - width / 16 + (calcImageSize() / 6)
+        private fun getPictureY() : Int = height / 2 - calcImageSize() / 2
 
-    private fun getPictureY(): Int = height / 2 - calcImageSize() / 2
+        /**
+         * Logic
+         */
 
-    /**
-     * Logic
-     */
-
-    private fun getResultString(): String {
-        return if (!isOver) getStateString()
-        else if (state == State.ALLOW) "Allowed" else "Denied"
-    }
-
-    private fun updateRollingText(): String {
-        if (rollTextTimer.passed(250)) {
-            rollTextTimer.reset()
-            rtState++
-            if (rtState > ROLLING.size - 1) rtState = 0
+        private fun getResultString() : String {
+            return if (!isOver) getStateString()
+            else if(state == State.ALLOW) "Allowed" else "Denied"
         }
 
-        return ROLLING[rtState]
-    }
+        private fun updateRollingText() : String {
+            if (rollTextTimer.passed(250)) {
+                rollTextTimer.reset()
+                rtState++
+                if (rtState > ROLLING.size - 1) rtState = 0
+            }
 
-    private fun isRollOver() {
-        if (!endTimer.passed(5000)) return
-        isOver = true
-
-        overTimer.reset()
-        if (state == State.DENY) {
-            Minecraft.getInstance().player?.playSound(SoundEvents.PLAYER_LEVELUP, 1.0f, 1.0f)
-        } else {
-            Minecraft.getInstance().player?.playSound(SoundEvents.CREEPER_PRIMED, 1.0f, 1.0f)
-            Minecraft.getInstance().player?.playSound(SoundEvents.VILLAGER_NO, 1.0f, 1.0f)
-        }
-    }
-
-    private fun shouldSendPacket() {
-        if (!overTimer.passed(2000)) return
-
-        if (state == State.DENY) Services.SEND_PAYLOAD.sendPayload(LuckyPayload(creeperId))
-        Services.SEND_PAYLOAD.sendPayload(ResponsePayload(creeperId, state == State.ALLOW, playerInitialized = true))
-        onClose()
-    }
-
-    private fun getStateString(): String {
-        if (secTimer.passed(1000)) {
-            if (currentStep != 3) currentStep += 1
-            secTimer.reset()
+            return ROLLING[rtState]
         }
 
-        if (rollTimer.passed(steps[currentStep])) {
-            trigger = !trigger
-            rollTimer.reset()
+        private fun isRollOver() {
+            if (!endTimer.passed(5000)) return
+            isOver = true
 
-            Minecraft.getInstance().player?.playSound(SoundEvents.FLINTANDSTEEL_USE, 1.0f, 1.0f)
+            overTimer.reset()
+            if (state == State.DENY) Minecraft.getInstance().player?.playSound(SoundEvents.PLAYER_LEVELUP)
+            else {
+                Minecraft.getInstance().player?.playSound(SoundEvents.CREEPER_PRIMED)
+                Minecraft.getInstance().player?.playSound(SoundEvents.VILLAGER_NO)
+            }
         }
 
-        if (trigger) {
-            state = State.ALLOW
-            return "Allow"
-        } else {
-            state = State.DENY
-            return "Deny"
-        }
-    }
+        private fun shouldSendPacket() {
+            if (!overTimer.passed(2000)) return
 
-    enum class State { ALLOW, DENY }
+            if (state == State.DENY) Services.SEND_PAYLOAD.sendPayload(LuckyPayload(creeperId))
+            Services.SEND_PAYLOAD.sendPayload(ResponsePayload(creeperId, state == State.ALLOW, playerInitialized = true))
+            onClose()
+        }
+
+        private fun getStateString() : String {
+            if (secTimer.passed(1000)) {
+                if (currentStep != 3) currentStep += 1
+                secTimer.reset()
+            }
+
+            if (rollTimer.passed(steps[currentStep])) {
+                trigger = !trigger
+                rollTimer.reset()
+
+                Minecraft.getInstance().player?.playSound(SoundEvents.FLINTANDSTEEL_USE)
+            }
+
+
+            if (trigger) {
+                state = State.ALLOW
+                return "Allow"
+            } else {
+                state = State.DENY
+                return "Deny"
+            }
+        }
+
+        enum class State { ALLOW, DENY }
 
         /**
          * Necessary overrides

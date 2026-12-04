@@ -23,6 +23,8 @@ object CreeperQueue {
         return pending.remove(uuid) != null
     }
 
+    fun isPending(uuid: UUID) = pending.containsKey(uuid)
+
     fun consumeApproved(uuid: UUID) : Boolean {
         return approved.remove(uuid)
     }
