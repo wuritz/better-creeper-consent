@@ -24,66 +24,62 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
-class GamblingScreen(
-    val creeperId: Int,
-    val creeperImage: Identifier,
-    val creeperWidth: Int
-) : Screen(Component.literal("Consent Roll")) {
+class GamblingScreen(val creeperId: Int, val creeperImage: Identifier, val creeperWidth: Int) : Screen(Component.literal("Consent Roll")) {
 
-    private companion object {
-        const val ROLL_MS = 5000
-        const val PANEL_W = 130
-        const val PANEL_H = 50
-        const val PAD = 8
-        val ROLLING = arrayOf("Rolling", "Rolling.", "Rolling..", "Rolling...")
-    }
+        private companion object {
+            const val ROLL_MS = 5000
+            const val PANEL_W = 130
+            const val PANEL_H = 50
+            const val PAD = 8
+            val ROLLING = arrayOf("Rolling", "Rolling.", "Rolling..", "Rolling...")
+        }
 
-    var state = State.ALLOW
+        var state = State.ALLOW
 
-    val secTimer = CacheTimer()
-    val rollTimer = CacheTimer()
-    val endTimer = CacheTimer()
-    val overTimer = CacheTimer()
-    val rollTextTimer = CacheTimer()
+        val secTimer = CacheTimer()
+        val rollTimer = CacheTimer()
+        val endTimer = CacheTimer()
+        val overTimer = CacheTimer()
+        val rollTextTimer = CacheTimer()
 
-    val steps = listOf( // 50, 100, 250, 500
-        Random.nextInt(30, 80),
-        Random.nextInt(80, 110),
-        Random.nextInt(230, 280),
-        Random.nextInt(380, 550)
-    )
-
-    var currentStep = 0
-    var trigger = false
-    var isOver = false
-    val mcFont = Minecraft.getInstance().font
-
-    var rtState = 0
-
-    // Animation
-    var lastFrame = System.nanoTime()
-    var resultMix = 0f
-
-    private val resultScale: Float = run {
-        val widest = maxOf(
-            mcFont.width("Allow"), mcFont.width("Deny"),
-            mcFont.width("Allowed"), mcFont.width("Denied")
+        val steps = listOf( // 50, 100, 250, 500
+            Random.nextInt(30, 80),
+            Random.nextInt(80, 110),
+            Random.nextInt(230, 280),
+            Random.nextInt(380, 550)
         )
-        minOf(4f, (PANEL_W - PAD * 2) / widest.toFloat())
-    }
 
-    private fun panelX() = Theme.columnX(width)
-    private fun panelY() = getRollingY() + 20
-    private var panelH = PANEL_H.toFloat()
-    private val compactH = (mcFont.lineHeight * resultScale).toInt() + PAD * 2 + 4
+        var currentStep = 0
+        var trigger = false
+        var isOver = false
+        val mcFont = Minecraft.getInstance().font
 
-    override fun init() {
-        secTimer.reset()
-        rollTimer.reset()
-        endTimer.reset()
-        rollTextTimer.reset()
+        var rtState = 0
 
-        panelH = PANEL_H.toFloat()
+        // Animation
+        var lastFrame = System.nanoTime()
+        var resultMix = 0f
+
+        private val resultScale: Float = run {
+            val widest = maxOf(
+                mcFont.width("Allow"), mcFont.width("Deny"),
+                mcFont.width("Allowed"), mcFont.width("Denied")
+            )
+            minOf(4f, (PANEL_W - PAD * 2) / widest.toFloat())
+        }
+
+        private fun panelX() = Theme.columnX(width)
+        private fun panelY() = getRollingY() + 20
+        private var panelH = PANEL_H.toFloat()
+        private val compactH = (mcFont.lineHeight * resultScale).toInt() + PAD * 2 + 4
+
+        override fun init() {
+            secTimer.reset()
+            rollTimer.reset()
+            endTimer.reset()
+            rollTextTimer.reset()
+
+            panelH = PANEL_H.toFloat()
 
         val imageSize = calcImageSize()
         val picX = getPictureX()
@@ -277,10 +273,14 @@ class GamblingScreen(
 
     enum class State { ALLOW, DENY }
 
-    /**
-     * Necessary overrides
-     */
-    override fun shouldCloseOnEsc(): Boolean = false
+        /**
+         * Necessary overrides
+         */
+        override fun shouldCloseOnEsc(): Boolean {
+            return false
+        }
 
-    override fun isPauseScreen(): Boolean = false
-}
+        override fun isPauseScreen(): Boolean {
+            return false
+        }
+    }
