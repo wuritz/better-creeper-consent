@@ -24,7 +24,7 @@ class VersionText(val vtX: Int, val vtY: Int) {
      */
     fun render(graphics: GuiGraphics, dt: Float) {
         alpha = if (doRender) Animation.ease(alpha, 255f, 15f, dt)
-                    else Animation.ease(alpha, 0f, 15f, dt)
+                    else Animation.ease(alpha, 0f, 15f, dt).coerceAtLeast(4f)
 
         graphics.drawString(
             font,
@@ -38,8 +38,8 @@ class VersionText(val vtX: Int, val vtY: Int) {
      * Update every tick - is mouse hovered over?
      */
     fun canRender(mouseX: Int, mouseY: Int) {
-        doRender = (mouseX >= vtX && mouseX <= font.width(text)
-            && mouseY >= vtY && mouseY <= font.lineHeight)
+        doRender = (mouseX >= vtX && mouseX <= vtX+font.width(text)
+            && mouseY >= vtY && mouseY <= vtY+font.lineHeight)
     }
 
 }

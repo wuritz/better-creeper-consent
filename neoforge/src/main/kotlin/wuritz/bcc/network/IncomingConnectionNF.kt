@@ -8,7 +8,6 @@ package wuritz.bcc.network
 import net.minecraft.client.Minecraft
 import net.minecraft.server.level.ServerPlayer
 import net.neoforged.bus.api.SubscribeEvent
-import net.neoforged.neoforge.client.network.ClientPacketDistributor
 import net.neoforged.neoforge.network.PacketDistributor
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent
 import net.neoforged.neoforge.network.registration.PayloadRegistrar
@@ -62,7 +61,7 @@ object IncomingConnectionNF {
                 val creeperId = payload.creeperId
 
                 if (mc.screen != null) {
-                    ClientPacketDistributor.sendToServer(
+                    PacketDistributor.sendToServer(
                         ResponsePayload(creeperId,
                             false,
                             playerInitialized = false

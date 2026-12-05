@@ -128,10 +128,11 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
         versionText.canRender(mouseX, mouseY)
         versionText.render(graphics, dt)
 
-        super.renderBackground(graphics, mouseX, mouseY, partialTick)
+        //super.renderBackground(graphics, mouseX, mouseY, partialTick)
     }
 
     override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+
         super.render(graphics, mouseX, mouseY, partialTick)
     }
 

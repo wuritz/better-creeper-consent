@@ -5,7 +5,7 @@
 
 package wuritz.bcc
 
-import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation
 import wuritz.bcc.utils.Constants
 
 object BCCCommon {
@@ -14,7 +14,7 @@ object BCCCommon {
         Constants.LOG.info("Initializing Better Creeper Consent...")
     }
 
-    fun id(path: String): Identifier
-            = Identifier.fromNamespaceAndPath(Constants.MOD_ID, path)
+    fun id(path: String): ResourceLocation
+            = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, path)
 
 }
