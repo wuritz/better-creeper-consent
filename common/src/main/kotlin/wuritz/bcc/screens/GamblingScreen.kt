@@ -15,13 +15,11 @@
     import wuritz.bcc.network.payloads.incoming.LuckyPayload
     import wuritz.bcc.network.payloads.incoming.ResponsePayload
     import wuritz.bcc.platform.Services
-    import wuritz.bcc.screens.mechanics.Animation
-    import wuritz.bcc.screens.mechanics.Animation.ease
+        import wuritz.bcc.screens.mechanics.Animation.ease
     import wuritz.bcc.screens.widget.VersionText
     import wuritz.bcc.utils.RenderUtils
     import wuritz.bcc.utils.timer.CacheTimer
     import java.util.concurrent.TimeUnit
-    import kotlin.math.exp
     import kotlin.math.roundToInt
     import kotlin.math.sin
     import kotlin.random.Random
@@ -168,7 +166,7 @@
             return dt
         }
 
-        private fun drawRollingText(graphics: GuiGraphicsExtractor ) {
+        private fun drawRollingText(graphics: GuiGraphicsExtractor) {
             val text = if (isOver) "Result:" else updateRollingText()
 
             RenderUtils.renderScaledText(
