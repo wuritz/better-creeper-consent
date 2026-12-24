@@ -15,7 +15,7 @@ class Glow(val button: Button, val rgb: Int) {
     var alpha = Theme.GLOW_IDLE
 
     fun render(graphics: GuiGraphicsExtractor, dt: Float) {
-        val target = if (button.isHoveredOrFocused) Theme.GLOW_HOVER else Theme.GLOW_IDLE
+        val target = if (button.isHovered || button.isFocused) Theme.GLOW_HOVER else Theme.GLOW_IDLE
         alpha += (target - alpha) * (1f - exp(-dt * 14f))
 
         val padding = Theme.GLOW_PAD

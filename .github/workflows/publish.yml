@@ -59,7 +59,7 @@ jobs:
               else:
                   version_type = "release"
 
-              release_name = f"{mc_version}-{mod_version}-{loader}"
+              release_name = f"mc{mc_version}-{mod_version}-{loader}"
 
               entry = {
                   "file": jar_path.as_posix(),

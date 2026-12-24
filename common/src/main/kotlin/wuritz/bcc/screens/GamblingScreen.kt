@@ -101,7 +101,7 @@
          * Render functions
          */
 
-        override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+        override fun extractRenderState(graphics: GuiGraphicsExtractor) {
             val dt = frameDelta()
 
             // Background
@@ -120,10 +120,10 @@
             drawResultPanel(getResultString(), graphics, resultColor(dt), dt)
 
             // Version Text
-            versionText.canRender(mouseX, mouseY)
+            versionText.canRender(graphics.mouseX(), graphics.mouseY())
             versionText.render(graphics, dt)
 
-            super.extractRenderState(graphics, mouseX, mouseY, a)
+            super.extractRenderState(graphics)
         }
 
         private fun drawResultPanel(text: String, graphics: GuiGraphicsExtractor, color: Int, dt: Float) {

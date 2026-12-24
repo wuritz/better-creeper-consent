@@ -112,7 +112,7 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
     /**
      * Render
      */
-    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+    override fun extractRenderState(graphics: GuiGraphicsExtractor) {
         // Backdrop and separator
         graphics.fill(0, 0, width, height, Theme.BACKDROP)
         graphics.fill(width / 2 - 1, height / 4, width / 2 + 1, (height * 0.75).toInt(), Theme.SEPARATOR)
@@ -123,10 +123,10 @@ class ConsentScreen(val creeperId: Int) : Screen(Component.literal("Consent")) {
         for (glow in glows) glow.render(graphics, dt)
 
         // Version Text
-        versionText.canRender(mouseX, mouseY)
+        versionText.canRender(graphics.mouseX(), graphics.mouseY())
         versionText.render(graphics, dt)
 
-        super.extractRenderState(graphics, mouseX, mouseY, a)
+        super.extractRenderState(graphics)
     }
 
     /**

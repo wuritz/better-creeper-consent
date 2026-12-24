@@ -18,14 +18,14 @@ class ScalableMultiLineTextWidget(text: Component, mcFont: Font, val scale: Floa
         this.height = (height * scale).toInt()
     }
 
-    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
         val pose = graphics.pose()
 
         pose.pushMatrix()
         pose.translate(x.toFloat(), y.toFloat())
         pose.scale(scale, scale)
         pose.translate(-x.toFloat(), -y.toFloat())
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, a)
+        super.extractWidgetRenderState(graphics)
         pose.popMatrix()
     }
 
